@@ -1,0 +1,150 @@
+body {
+  margin: 0;
+  background-color: #f5f3ed;
+  color: #292a24;
+  font-family: Arial, sans-serif;
+  line-height: 1.7;
+}
+
+.hero {
+  background-color: #30483a;
+  color: #fffdf8;
+  padding: 4rem 1.5rem 2rem;
+  text-align: center;
+}
+
+.eyebrow {
+  color: #e5d3b4;
+  font-size: 0.9rem;
+  letter-spacing: 0.25rem;
+}
+
+.hero h1 {
+  margin: 0.3rem 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(3rem, 8vw, 5.5rem);
+  font-weight: normal;
+}
+
+.hero-intro {
+  color: #f0eee7;
+}
+
+nav {
+  margin-top: 2rem;
+}
+
+nav a,
+footer a {
+  color: #fffdf8;
+  margin: 0.3rem 0.6rem;
+  text-decoration: none;
+}
+
+nav a:hover,
+footer a:hover {
+  color: #e5d3b4;
+  text-decoration: underline;
+}
+
+main {
+  max-width: 850px;
+  margin: 2rem auto;
+  padding: 0 1.2rem;
+}
+
+.content-card {
+  margin: 1.5rem 0;
+  padding: 1.8rem;
+  background-color: #fffefa;
+  border: 1px solid #ded8cb;
+  border-left: 6px solid #71856b;
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(42, 40, 32, 0.06);
+}
+
+h2 {
+  color: #30483a;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.quote-card {
+  background-color: #ebe5d9;
+  border-left-color: #8a6849;
+  text-align: center;
+}
+
+blockquote {
+  margin: 0;
+  color: #3c352c;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.7rem;
+  font-style: italic;
+}
+
+.attribution {
+  margin-bottom: 0;
+  color: #665743;
+}
+
+li {
+  margin: 0.35rem 0;
+}
+
+.artwork {
+  display: block;
+  width: 100%;
+  max-width: 650px;
+  height: auto;
+  margin: 1.2rem auto 0;
+  border-radius: 5px;
+}
+
+.embed-note {
+  padding: 2rem;
+  background-color: #f5f3ed;
+  border: 1px dashed #71856b;
+  color: #4b5148;
+  text-align: center;
+}
+
+.video-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-top: 1rem;
+}
+
+.video-frame iframe {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 5px;
+}
+
+footer {
+  padding: 1.5rem;
+  background-color: #30483a;
+  text-align: center;
+}.tableau-frame {
+  width: 100%;
+  height: 650px;
+  margin-top: 1rem;
+}
+
+.tableau-frame iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+@media (max-width: 600px) {
+  .tableau-frame {
+    height: 500px;
+  }
+}.artwork-frame {
+  display: grid;
+  place-items: center;
+  margin: 1rem 0;
+}

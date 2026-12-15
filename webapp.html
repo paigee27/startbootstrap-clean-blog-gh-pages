@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connect Four</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #542d36;
+      --muted: #704d45;
+      --pink: #ec5b8e;
+      --pink-dark: #be3d70;
+      --coral: #ec5b8e;
+      --gold: #ffd85e;
+      --surface: #fff8e7;
+      --board: #a8cf8a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 28px 18px 42px;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      font-family: "Trebuchet MS", "Avenir Next", sans-serif;
+      background: radial-gradient(ellipse at 50% 0%, #f49a50 0, #e77835 65%, #d9652f 100%);
+    }
+    .game { width: min(100%, 620px); text-align: center; }
+    .eyebrow { margin: 0 0 8px; color: #fff3b0; font-size: .75rem; font-weight: 900; letter-spacing: .18em; text-transform: uppercase; text-shadow: 1px 2px #a64e32; }
+    h1, .result h2 { font-family: "Cooper Black", "ITC Souvenir", "Bookman Old Style", Georgia, serif; }
+    h1 { margin: 0; color: #fff3ce; font-size: clamp(2.2rem, 8vw, 3.5rem); line-height: 1; letter-spacing: -.04em; text-shadow: 3px 4px 0 #bb4d46; }
+    .intro { margin: 12px auto 22px; color: var(--muted); }
+    .status {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      min-height: 52px; margin: 0 0 15px; padding: 10px 16px;
+      border: 2px solid #f4bd77; border-radius: 18px; background: var(--surface);
+      box-shadow: 0 5px 0 #b95231, 0 10px 18px #713b2930; font-weight: 800;
+    }
+    .status-dot { width: 13px; height: 13px; border-radius: 50%; background: var(--coral); box-shadow: 0 0 0 4px #ec5b8e35; }
+    .status.computer .status-dot { background: var(--gold); box-shadow: 0 0 0 4px #ffd85e55; border: 1px solid #c99736; }
+    .board-wrap { padding: clamp(9px, 2vw, 14px); border: 4px solid #729c5c; border-radius: 25px; background: var(--board); box-shadow: 0 12px 0 #557b47, 0 24px 38px #713b2945; }
+    .columns, .board { display: grid; grid-template-columns: repeat(7, 1fr); gap: clamp(5px, 1.3vw, 9px); }
+    .columns { margin-bottom: clamp(6px, 1.3vw, 9px); }
+    .drop {
+      border: 0; border-radius: 9px; padding: 5px 0; color: #fff8e7; background: transparent;
+      font: inherit; font-size: 1.2rem; font-weight: 900; cursor: pointer; transition: background .15s, transform .15s;
+    }
+    .drop:hover:not(:disabled), .drop:focus-visible { outline: none; background: #ffffff2a; transform: translateY(-2px); }
+    .drop:disabled { cursor: default; opacity: .28; }
+    .cell {
+      aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%;
+      background: #f8f1d8; box-shadow: inset 0 4px 7px #557b4740;
+    }
+    .disc { width: 78%; height: 78%; border-radius: 50%; background: #f8f1d8; box-shadow: inset 0 3px 5px #542d3624; transition: transform .2s, background .2s; }
+    .disc.player { background: var(--coral); box-shadow: inset 0 3px 5px #9a315a55, 0 2px 4px #542d3660; }
+    .disc.computer { background: var(--gold); box-shadow: inset 0 3px 5px #bd872e55, 0 2px 4px #542d3660; }
+    .disc.last { animation: drop-in .32s cubic-bezier(.2,.8,.3,1.25); }
+    @keyframes drop-in { from { transform: translateY(-18px) scale(.82); } to { transform: translateY(0) scale(1); } }
+    .legend { display: flex; justify-content: center; gap: 24px; margin: 28px 0 20px; color: var(--muted); font-size: .9rem; font-weight: 700; }
+    .legend span { display: inline-flex; align-items: center; gap: 8px; }
+    .swatch { width: 13px; height: 13px; border-radius: 50%; background: var(--coral); }
+    .swatch.comp { background: var(--gold); border: 1px solid #c99736; }
+    .actions { display: flex; align-items: center; justify-content: center; gap: 15px; }
+    .reset { padding: 11px 18px; border: 0; border-radius: 14px; background: var(--pink); color: white; font: inherit; font-size: .9rem; font-weight: 900; cursor: pointer; box-shadow: 0 4px 0 var(--pink-dark); transition: transform .15s, background .15s; }
+    .reset:hover { background: #d84b7c; transform: translateY(-1px); }
+    .hint { color: var(--muted); font-size: .83rem; }
+    .result {
+      position: fixed; inset: 0; z-index: 2; display: grid; place-items: center; padding: 20px;
+      background: #542d36a6; backdrop-filter: blur(5px);
+    }
+    .result[hidden] { display: none; }
+    .result-card { width: min(100%, 360px); padding: 30px 24px; border: 3px solid #f4bd77; border-radius: 24px; background: var(--surface); box-shadow: 0 9px 0 #a84f36, 0 20px 60px #542d3655; }
+    .result-icon { font-size: 2.5rem; }
+    .result h2 { margin: 10px 0 6px; font-size: 1.8rem; letter-spacing: -.04em; }
+    .result p { margin: 0 0 20px; color: var(--muted); }
+    @media (max-width: 430px) { body { padding-inline: 12px; } .legend { margin-top: 25px; } .hint { display: none; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="game">
+    <p class="eyebrow">A little friendly competition</p>
+    <h1>Connect Four</h1>
+    <p class="intro">Drop four in a row before the computer does.</p>
+
+    <div class="status" id="status" role="status" aria-live="polite">
+      <span class="status-dot" aria-hidden="true"></span><span id="statusText">Your turn! Choose a column to drop your pink tile.</span>
+    </div>
+
+    <section class="board-wrap" aria-label="Connect Four game board">
+      <div class="columns" id="columns" aria-label="Choose a column"></div>
+      <div class="board" id="board" role="grid" aria-label="Game board, six rows and seven columns"></div>
+    </section>
+
+    <div class="legend" aria-label="Players">
+      <span><i class="swatch" aria-hidden="true"></i>You</span>
+      <span><i class="swatch comp" aria-hidden="true"></i>Computer</span>
+    </div>
+    <div class="actions"><button class="reset" id="reset" type="button">New game</button><span class="hint">Connect four horizontally, vertically, or diagonally.</span></div>
+  </main>
+
+  <div class="result" id="result" role="dialog" aria-modal="true" aria-labelledby="resultTitle" hidden>
+    <div class="result-card">
+      <div class="result-icon" id="resultIcon" aria-hidden="true">🌼</div>
+      <h2 id="resultTitle">You win!</h2>
+      <p id="resultMessage">Four in a row. Nicely played!</p>
+      <button class="reset" id="playAgain" type="button">Play again</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+      const ROWS = 6, COLS = 7;
+      const HUMAN = 1, CPU = 2;
+      const boardEl = document.getElementById('board');
+      const columnsEl = document.getElementById('columns');
+      const statusEl = document.getElementById('status');
+      const statusText = document.getElementById('statusText');
+      const resultEl = document.getElementById('result');
+      let board, current, gameOver, thinking, lastMove;
+
+      function setStatus(message, computer = false) {
+        statusText.textContent = message;
+        statusEl.classList.toggle('computer', computer);
+      }
+
+      function render() {
+        boardEl.replaceChildren();
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const cell = document.createElement('div');
+            cell.className = 'cell';
+            cell.setAttribute('role', 'gridcell');
+            const disc = document.createElement('div');
+            disc.className = 'disc' + (board[r][c] === HUMAN ? ' player' : board[r][c] === CPU ? ' computer' : '');
+            if (lastMove && lastMove.row === r && lastMove.col === c) disc.classList.add('last');
+            cell.append(disc);
+            boardEl.append(cell);
+          }
+        }
+        [...columnsEl.children].forEach((button, c) => {
+          button.disabled = gameOver || thinking || board[0][c] !== 0;
+          button.setAttribute('aria-label', `Drop tile in column ${c + 1}${board[0][c] ? ', full' : ''}`);
+        });
+      }
+
+      function availableRow(b, col) {
+        for (let r = ROWS - 1; r >= 0; r--) if (!b[r][col]) return r;
+        return -1;
+      }
+      function place(col, who) {
+        const row = availableRow(board, col);
+        if (row < 0) return null;
+        board[row][col] = who;
+        lastMove = { row, col };
+        return { row, col };
+      }
+      function hasWon(b, who) {
+        const dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
+        for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+          if (b[r][c] !== who) continue;
+          for (const [dr, dc] of dirs) {
+            let count = 1;
+            for (let n = 1; n < 4; n++) {
+              const rr = r + dr * n, cc = c + dc * n;
+              if (rr < 0 || rr >= ROWS || cc < 0 || cc >= COLS || b[rr][cc] !== who) break;
+              count++;
+            }
+            if (count >= 4) return true;
+          }
+        }
+        return false;
+      }
+      function finish(winner) {
+        gameOver = true;
+        render();
+        if (winner === HUMAN) {
+          setStatus('You connected four. You win!', false);
+          document.getElementById('resultIcon').textContent = '🌼';
+          document.getElementById('resultTitle').textContent = 'You win!';
+          document.getElementById('resultMessage').textContent = 'Four in a row. Nicely played!';
+        } else if (winner === CPU) {
+          setStatus('The computer connected four. Computer wins!', true);
+          document.getElementById('resultIcon').textContent = '🤖';
+          document.getElementById('resultTitle').textContent = 'Computer wins';
+          document.getElementById('resultMessage').textContent = 'The computer found four in a row. Try again?';
+        } else {
+          setStatus("It's a draw! The board is full.");
+          document.getElementById('resultIcon').textContent = '';
+          document.getElementById('resultTitle').textContent = "It's a draw!";
+          document.getElementById('resultMessage').textContent = 'No more spaces left. Give it another round?';
+        }
+        resultEl.hidden = false;
+        document.getElementById('playAgain').focus();
+      }
+      function checkEnd(who) {
+        if (hasWon(board, who)) { finish(who); return true; }
+        if (board.every(row => row.every(Boolean))) { finish(0); return true; }
+        return false;
+      }
+
+      // Take a winning move if available, block an immediate human win, otherwise
+      // favor the center and moves that create promising lines.
+      function chooseComputerMove() {
+        const legal = [3, 2, 4, 1, 5, 0, 6].filter(c => availableRow(board, c) >= 0);
+        for (const c of legal) {
+          const r = availableRow(board, c); board[r][c] = CPU;
+          const wins = hasWon(board, CPU); board[r][c] = 0;
+          if (wins) return c;
+        }
+        for (const c of legal) {
+          const r = availableRow(board, c); board[r][c] = HUMAN;
+          const blocks = hasWon(board, HUMAN); board[r][c] = 0;
+          if (blocks) return c;
+        }
+        let best = -Infinity, choices = [];
+        for (const c of legal) {
+          const r = availableRow(board, c); board[r][c] = CPU;
+          let score = (3 - Math.abs(3 - c)) * 2;
+          score += linePotential(board, CPU) * 2;
+          score -= linePotential(board, HUMAN) * 2.4;
+          board[r][c] = 0;
+          if (score > best) { best = score; choices = [c]; }
+          else if (score === best) choices.push(c);
+        }
+        return choices[Math.floor(Math.random() * choices.length)];
+      }
+      function linePotential(b, who) {
+        let score = 0;
+        const dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
+        for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) for (const [dr, dc] of dirs) {
+          const er = r + dr * 3, ec = c + dc * 3;
+          if (er < 0 || er >= ROWS || ec < 0 || ec >= COLS) continue;
+          let own = 0, open = 0;
+          for (let n = 0; n < 4; n++) {
+            const v = b[r + dr * n][c + dc * n];
+            if (v === who) own++; else if (!v) open++;
+          }
+          if (own > 0 && open + own === 4) score += own * own;
+        }
+        return score;
+      }
+
+      function onHumanMove(col) {
+        if (gameOver || thinking || place(col, HUMAN) === null) return;
+        render();
+        if (checkEnd(HUMAN)) return;
+        thinking = true;
+        setStatus('The computer is choosing a column…', true);
+        render();
+        window.setTimeout(() => {
+          const move = chooseComputerMove();
+          thinking = false;
+          if (move !== undefined) place(move, CPU);
+          render();
+          if (!checkEnd(CPU)) setStatus('Your turn! Choose a column to drop your coral tile.');
+        }, 450);
+      }
+      function reset() {
+        board = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+        gameOver = false; thinking = false; lastMove = null;
+        resultEl.hidden = true;
+        setStatus('Your turn! Choose a column to drop your pink tile.');
+        render();
+        document.getElementById('reset').focus();
+      }
+      for (let c = 0; c < COLS; c++) {
+        const button = document.createElement('button');
+        button.type = 'button'; button.className = 'drop'; button.textContent = '↓';
+        button.setAttribute('aria-label', `Drop tile in column ${c + 1}`);
+        button.addEventListener('click', () => onHumanMove(c));
+        columnsEl.append(button);
+      }
+      document.getElementById('reset').addEventListener('click', reset);
+      document.getElementById('playAgain').addEventListener('click', reset);
+      reset();
+    })();
+  </script>
+</body>
+</html>
